@@ -1,0 +1,245 @@
+{
+  "version": "1.0",
+  "description": "FQC排程系统API字段定义，由前端TypeScript接口导出",
+  "apis": [
+    {
+      "name": "getScheduleList",
+      "description": "获取排程列表",
+      "method": "GET",
+      "url": "/api/fqc/schedule/list",
+      "request": {
+        "type": "query",
+        "fields": {
+          "pageNum": { "type": "number", "required": false, "description": "页码" },
+          "pageSize": { "type": "number", "required": false, "description": "每页条数" },
+          "sn": { "type": "string", "required": false, "description": "序列号" },
+          "contractNo": { "type": "string", "required": false, "description": "合同编号" },
+          "productionLine": { "type": "string", "required": false, "description": "产线" },
+          "currentStage": { "type": "string", "required": false, "description": "当前阶段" },
+          "fatRequired": { "type": "boolean", "required": false, "description": "是否需要FAT" },
+          "ddlAtStart": { "type": "string", "required": false, "description": "交期起始" },
+          "ddlAtEnd": { "type": "string", "required": false, "description": "交期截止" }
+        }
+      },
+      "response": {
+        "type": "PageResult<ScheduleRecord>",
+        "fields": {
+          "total": { "type": "number", "description": "总条数" },
+          "list": {
+            "type": "ScheduleRecord[]",
+            "description": "排程记录列表",
+            "itemFields": {
+              "sn": { "type": "string", "required": true, "source": "05_排程结果_前端", "description": "序列号" },
+              "projectName": { "type": "string", "required": true, "source": "05_排程结果_前端", "description": "项目名称" },
+              "productType": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "产品类型" },
+              "ddlAt": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "交期" },
+              "ddlHint": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "交期提示" },
+              "scheduleStatus": { "type": "string", "required": true, "source": "05_排程结果_前端", "description": "排程状态", "enum": ["FROZEN", "PLANNED", "PLANNED_WITH_FROZEN_TASK", "UNASSIGNED"] },
+              "voltageArea": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "耐压区域" },
+              "voltagePersonId": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "耐压人员ID" },
+              "voltagePersonName": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "耐压人员姓名" },
+              "voltageStart": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "耐压开始时间" },
+              "voltageEnd": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "耐压结束时间" },
+              "functionArea": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "功能区域" },
+              "functionPersonId": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "功能人员ID" },
+              "functionPersonName": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "功能人员姓名" },
+              "functionStart": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "功能开始时间" },
+              "functionEnd": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "功能结束时间" },
+              "unassignedReasonCode": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "未分配原因编码" },
+              "unassignedReasonDesc": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "未分配原因描述" },
+              "isFrozen": { "type": "boolean", "required": false, "source": "05_排程结果_前端", "description": "是否冻结" },
+              "generatedAt": { "type": "string", "required": false, "source": "05_排程结果_前端", "description": "生成时间" },
+              "contractNo": { "type": "string", "required": false, "source": "01_订单柜体表", "description": "合同编号" },
+              "productionLine": { "type": "string", "required": false, "source": "01_订单柜体表", "description": "产线" },
+              "currentStage": { "type": "string", "required": false, "source": "01_订单柜体表", "description": "当前阶段" },
+              "fatRequired": { "type": "boolean", "required": false, "source": "01_订单柜体表", "description": "是否需要FAT" },
+              "fatBegin": { "type": "string", "required": false, "source": "01_订单柜体表", "description": "FAT开始时间" },
+              "fatEnd": { "type": "string", "required": false, "source": "01_订单柜体表", "description": "FAT结束时间" },
+              "voltageStdMinutes": { "type": "number", "required": false, "source": "01_订单柜体表", "description": "耐压标准工时(分钟)" },
+              "functionStdMinutes": { "type": "number", "required": false, "source": "01_订单柜体表", "description": "功能标准工时(分钟)" },
+              "status": { "type": "string", "required": false, "source": "01_订单柜体表", "description": "状态", "enum": ["NORMAL", "ABNORMAL_HOLD", "RETEST_PENDING", "DONE"] },
+              "abnormalType": { "type": "string", "required": false, "source": "01_订单柜体表", "description": "异常类型" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "oneClickSchedule",
+      "description": "一键排程",
+      "method": "POST",
+      "url": "/api/fqc/schedule/one-click",
+      "request": {
+        "type": "body",
+        "fields": {
+          "queue": {
+            "type": "ScheduleQueueItem[]",
+            "required": false,
+            "description": "排程队列",
+            "itemFields": {
+              "sn": { "type": "string", "required": true, "description": "序列号" },
+              "priority": { "type": "number", "required": true, "description": "优先级" }
+            }
+          }
+        }
+      },
+      "response": {
+        "type": "boolean",
+        "description": "是否成功"
+      }
+    },
+    {
+      "name": "updateSchedule",
+      "description": "修改排程分配",
+      "method": "PUT",
+      "url": "/api/fqc/schedule/update",
+      "request": {
+        "type": "body",
+        "fields": {
+          "sn": { "type": "string", "required": true, "description": "序列号" },
+          "voltageArea": { "type": "string", "required": false, "description": "耐压区域" },
+          "voltagePersonId": { "type": "string", "required": false, "description": "耐压人员ID" },
+          "voltagePersonName": { "type": "string", "required": false, "description": "耐压人员姓名" },
+          "voltageStart": { "type": "string", "required": false, "description": "耐压开始时间" },
+          "voltageEnd": { "type": "string", "required": false, "description": "耐压结束时间" },
+          "functionArea": { "type": "string", "required": false, "description": "功能区域" },
+          "functionPersonId": { "type": "string", "required": false, "description": "功能人员ID" },
+          "functionPersonName": { "type": "string", "required": false, "description": "功能人员姓名" },
+          "functionStart": { "type": "string", "required": false, "description": "功能开始时间" },
+          "functionEnd": { "type": "string", "required": false, "description": "功能结束时间" }
+        }
+      },
+      "response": {
+        "type": "boolean",
+        "description": "是否成功"
+      }
+    },
+    {
+      "name": "getPersonnelList",
+      "description": "获取人员列表",
+      "method": "GET",
+      "url": "/api/fqc/personnel/list",
+      "request": {
+        "type": "query",
+        "fields": {
+          "pageNum": { "type": "number", "required": false, "description": "页码" },
+          "pageSize": { "type": "number", "required": false, "description": "每页条数" },
+          "personName": { "type": "string", "required": false, "description": "人员姓名" },
+          "fixedGroup": { "type": "string", "required": false, "description": "固定组别" },
+          "shiftCode": { "type": "string", "required": false, "description": "班次编码" }
+        }
+      },
+      "response": {
+        "type": "PageResult<Person>",
+        "fields": {
+          "total": { "type": "number", "description": "总条数" },
+          "list": {
+            "type": "Person[]",
+            "description": "人员列表",
+            "itemFields": {
+              "personId": { "type": "string", "required": true, "source": "02_人员表", "description": "人员ID" },
+              "personName": { "type": "string", "required": true, "source": "02_人员表", "description": "人员姓名" },
+              "shiftCode": { "type": "string", "required": false, "source": "02_人员表", "description": "班次编码" },
+              "availableFrom": { "type": "string", "required": false, "source": "02_人员表", "description": "可用开始时间" },
+              "availableTo": { "type": "string", "required": false, "source": "02_人员表", "description": "可用结束时间" },
+              "skillVoltage": { "type": "boolean", "required": false, "source": "02_人员表", "description": "耐压技能" },
+              "skillFunction": { "type": "boolean", "required": false, "source": "02_人员表", "description": "功能技能" },
+              "skillFat": { "type": "boolean", "required": false, "source": "02_人员表", "description": "FAT技能" },
+              "fixedGroup": { "type": "string", "required": false, "source": "02_人员表", "description": "固定组别" },
+              "fatLocked": { "type": "boolean", "required": false, "source": "02_人员表", "description": "FAT锁定" },
+              "workloadMinutes": { "type": "number", "required": false, "source": "02_人员表", "description": "工作量(分钟)" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "addPersonnel",
+      "description": "新增人员",
+      "method": "POST",
+      "url": "/api/fqc/personnel/add",
+      "request": {
+        "type": "body",
+        "fields": {
+          "personId": { "type": "string", "required": true, "description": "人员ID" },
+          "personName": { "type": "string", "required": true, "description": "人员姓名" },
+          "shiftCode": { "type": "string", "required": false, "description": "班次编码" },
+          "skillVoltage": { "type": "boolean", "required": false, "description": "耐压技能" },
+          "skillFunction": { "type": "boolean", "required": false, "description": "功能技能" },
+          "skillFat": { "type": "boolean", "required": false, "description": "FAT技能" },
+          "fixedGroup": { "type": "string", "required": false, "description": "固定组别" }
+        }
+      },
+      "response": {
+        "type": "boolean",
+        "description": "是否成功"
+      }
+    },
+    {
+      "name": "updateAttendance",
+      "description": "更新人员可用时间",
+      "method": "PUT",
+      "url": "/api/fqc/personnel/attendance",
+      "request": {
+        "type": "body",
+        "fields": {
+          "personId": { "type": "string", "required": true, "description": "人员ID" },
+          "availableFrom": { "type": "string", "required": false, "description": "可用开始时间" },
+          "availableTo": { "type": "string", "required": false, "description": "可用结束时间" }
+        }
+      },
+      "response": {
+        "type": "boolean",
+        "description": "是否成功"
+      }
+    },
+    {
+      "name": "getDailyScheduleStats",
+      "description": "获取每日排程统计（排程数据看板，待后端实现）",
+      "method": "GET",
+      "url": "/api/fqc/schedule/daily-stats",
+      "request": {
+        "type": "query",
+        "fields": {
+          "startDate": { "type": "string", "required": true, "description": "开始日期 YYYY-MM-DD（含）" },
+          "endDate": { "type": "string", "required": true, "description": "结束日期 YYYY-MM-DD（含，需 >= startDate，区间不超过 31 天）" }
+        }
+      },
+      "response": {
+        "type": "DailyScheduleStatsResult",
+        "fields": {
+          "startDate": { "type": "string", "description": "查询开始日期 YYYY-MM-DD" },
+          "endDate": { "type": "string", "description": "查询结束日期 YYYY-MM-DD" },
+          "days": {
+            "type": "DailyScheduleStats[]",
+            "description": "范围内每一天的统计，按日期升序，无任务的日期返回全 0",
+            "itemFields": {
+              "date": { "type": "string", "required": true, "description": "日期 YYYY-MM-DD" },
+              "voltage": { "type": "number", "required": true, "description": "耐压任务数" },
+              "function": { "type": "number", "required": true, "description": "功能检测任务数" },
+              "fat": { "type": "number", "required": true, "description": "FAT 任务数" },
+              "total": { "type": "number", "required": true, "description": "voltage + function + fat" },
+              "cabinets": { "type": "number", "required": true, "description": "当日涉及柜体数（按 SN 去重）" },
+              "late": { "type": "number", "required": true, "description": "延期任务数（任务结束时间晚于 ddlAt）" },
+              "frozen": { "type": "number", "required": true, "description": "已冻结任务数" }
+            }
+          },
+          "summary": {
+            "type": "ScheduleRangeSummary",
+            "description": "日期范围汇总",
+            "itemFields": {
+              "total": { "type": "number", "required": true, "description": "范围内任务总数" },
+              "voltage": { "type": "number", "required": true, "description": "范围内耐压任务数" },
+              "function": { "type": "number", "required": true, "description": "范围内功能检测任务数" },
+              "fat": { "type": "number", "required": true, "description": "范围内 FAT 任务数" },
+              "cabinets": { "type": "number", "required": true, "description": "范围内涉及柜体数（按 SN 去重）" },
+              "late": { "type": "number", "required": true, "description": "范围内延期任务数" },
+              "frozen": { "type": "number", "required": true, "description": "范围内已冻结任务数" },
+              "abnormalCabinets": { "type": "number", "required": true, "description": "异常柜体数（按 SN 去重）" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
