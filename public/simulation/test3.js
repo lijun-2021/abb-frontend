@@ -84,7 +84,8 @@ var lastClickedElement; // 用于存储上一个点击的元素状态
 var transitionClickTimer = null; // 延迟单次激发的定时器，用于给双击切换朝向让路
 
 function tokenColor(attribute) {
-    return attribute === "raw" ? "raw" : attribute.slice(0, -1);
+    if (attribute === "raw") return "raw";
+    return String(attribute).replace(/\d+$/, "");
 }
 
 
@@ -114,11 +115,12 @@ $.getJSON(petriUrl("position.json"), function (data) {
 
             // ==========================================
             // 【核心修复】：将普通 Petri 网的数组，转换为底层引擎期望的有色对象格式
+            var defaultArcColor = PETRI_DATA_SOURCE === "db" ? "workpiece" : "raw";
             if (Array.isArray(temp.pre_arcs)) {
                 var new_pre = {};
-                // 赋予一个默认的托肯颜色 "raw"，让底层的颜色匹配逻辑能顺利跑通
+                // 赋予与当前数据源托肯一致的颜色，让底层的颜色匹配逻辑能顺利跑通
                 temp.pre_arcs.forEach(function (p) {
-                    new_pre[p] = ["raw"];
+                    new_pre[p] = [defaultArcColor];
                 });
                 temp.pre_arcs = new_pre;
             }
@@ -126,7 +128,7 @@ $.getJSON(petriUrl("position.json"), function (data) {
             if (Array.isArray(temp.post_arcs)) {
                 var new_post = {};
                 temp.post_arcs.forEach(function (p) {
-                    new_post[p] = ["raw"];
+                    new_post[p] = [defaultArcColor];
                 });
                 temp.post_arcs = new_post;
             }
@@ -1734,7 +1736,12 @@ function play() {//auto play，模拟Petri网的演化
     update(svg, g1);
 
     console.log(temp_transitions)
-    var select_trans = temp_transitions[Math.round(Math.random() * (temp_transitions.length - 1))]
+    if (!temp_transitions.length) {
+        console.warn('当前状态没有可激发的变迁');
+        return;
+    }
+    var select_trans = temp_transitions[Math.floor(Math.random() * temp_transitions.length)]
+    if (!select_trans) return;
     console.log(select_trans)
     var cursorId = d3.keys(select_trans)[0];//随机选择一个id
     //var cursorId_color = temp[1];
